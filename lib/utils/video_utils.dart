@@ -31,6 +31,12 @@ abstract final class VideoUtils {
     r'^https?://(?:(?:(?:\d{1,3}\.){3}\d{1,3}|[^/]+\.mcdn\.bilivideo\.(?:com|cn|net))(?:\:\d{1,5})?/v\d/resource)',
   );
 
+  // A relay port belongs to the original host. Reusing it with another
+  // mirror can connect to a port that mirror does not listen on.
+  static String _withCdnHost(Uri uri, String? host) => host == null
+      ? uri.toString()
+      : uri.replace(scheme: 'https', host: host, port: 443).toString();
+
   static String getCdnUrl(
     Iterable<String> urls, {
     CDNService? defaultCDNService,
@@ -69,7 +75,7 @@ abstract final class VideoUtils {
               (isAudio && disableAudioCDN)) {
             return url;
           }
-          return uri.replace(host: defaultCDNService.host).toString();
+          return _withCdnHost(uri, defaultCDNService.host);
         }
       }
 
@@ -99,17 +105,22 @@ abstract final class VideoUtils {
       }
     }
 
-    return mcdnUpgcxcode == null
-        ? mcdnTf == null
-              ? last
-              : Uri(
-                  scheme: 'https',
-                  host: _proxyTf,
-                  queryParameters: {'url': mcdnTf},
-                ).toString()
-        : Uri.parse(mcdnUpgcxcode)
-              .replace(host: defaultCDNService.host ?? CDNService.ali.host)
-              .toString();
+    if (mcdnUpgcxcode != null) {
+      if (defaultCDNService == CDNService.backupUrl) {
+        return mcdnUpgcxcode;
+      }
+      return _withCdnHost(
+        Uri.parse(mcdnUpgcxcode),
+        defaultCDNService.host ?? CDNService.ali.host,
+      );
+    }
+    return mcdnTf == null
+        ? last
+        : Uri(
+            scheme: 'https',
+            host: _proxyTf,
+            queryParameters: {'url': mcdnTf},
+          ).toString();
   }
 
   static String getLiveCdnUrl(CodecItem e, {int index = 0}) {
