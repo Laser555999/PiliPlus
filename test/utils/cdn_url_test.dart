@@ -6,6 +6,12 @@ void main() {
   const cosov =
       'https://upos-sz-mirrorcosov.bilivideo.com/upgcxcode/01/video.m4s'
       '?os=cosovbv&upsig=cosov-signature';
+  const cosovWithPort =
+      'https://upos-sz-mirrorcosov.bilivideo.com:4483/upgcxcode/01/video.m4s'
+      '?os=cosovbv&upsig=cosov%2Bsignature&x=one%2btwo';
+  const relayUpgcxcode =
+      'https://upos-sz-mirrorcoso1.bilivideo.com:4483/upgcxcode/01/video.m4s'
+      '?os=mcdn&upsig=mcdn-signature';
   const akamai =
       'https://upos-hz-mirrorakam.akamaized.net/upgcxcode/01/video.m4s'
       '?os=akam&upsig=akamai-signature&hdnts=exp%3D123~hmac%3Dabc&x=one%2btwo';
@@ -66,6 +72,42 @@ void main() {
     expect(
       VideoUtils.getCdnUrl([cosov, akamai], defaultCDNService: CDNService.ali),
       Uri.parse(cosov).replace(host: CDNService.ali.host).toString(),
+    );
+  });
+
+  test('rewriting a mirror drops its explicit relay port', () {
+    expect(
+      VideoUtils.getCdnUrl([cosovWithPort], defaultCDNService: CDNService.ali),
+      'https://upos-sz-mirrorali.bilivideo.com/upgcxcode/01/video.m4s'
+      '?os=cosovbv&upsig=cosov%2Bsignature&x=one%2Btwo',
+    );
+  });
+
+  test(
+    'rewriting a relay upgcxcode URL drops its port and keeps the query',
+    () {
+      expect(
+        VideoUtils.getCdnUrl([
+          relayUpgcxcode,
+        ], defaultCDNService: CDNService.ali),
+        'https://upos-sz-mirrorali.bilivideo.com/upgcxcode/01/video.m4s'
+        '?os=mcdn&upsig=mcdn-signature',
+      );
+    },
+  );
+
+  test('backup selection leaves relay URLs untouched', () {
+    expect(
+      VideoUtils.getCdnUrl([
+        relayUpgcxcode,
+      ], defaultCDNService: CDNService.backupUrl),
+      relayUpgcxcode,
+    );
+    expect(
+      VideoUtils.getCdnUrl([
+        cosovWithPort,
+      ], defaultCDNService: CDNService.backupUrl),
+      cosovWithPort,
     );
   });
 
