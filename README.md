@@ -1,3 +1,13 @@
+> [!NOTE]
+> **本仓库的 `fix/cdn-host-rewrite` 维护分支**
+>
+> - **基于哪个版本**：上游 `main` 的提交 `72422c2`（`upgrade deps`），不是已发布的版本号。
+> - **解决了什么问题**：切换 CDN 镜像时，原中转地址的 `:4483` 端口会被错误保留，导致新镜像地址可能连不上。现在协议、域名和端口会一起正确替换；备份 CDN 也保持原地址不变，并补充了回归测试。
+> - **空降助手**：上游 `main` 已修复默认服务，本分支不重复修改。
+> - **验证到哪一步**：隔离 Dart 回归测试 12/12 通过；尚未在真实客户端验证播放。详见 [`UPSTREAM_REPORT.md`](UPSTREAM_REPORT.md)（待提交的上游报告草稿）。
+
+---
+
 <div align="center">
     <img width="200" height="200" src="assets/images/logo/logo.png">
 </div>
